@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kantor Krypto — Demo (Enhanced)</title>
+  <style>
+   :root{
+      --bg1:#0b0b10;
+      --bg2:#0f1020;
+      --accent-a: #41a3ff;
+      --accent-b: #3a4ced;
+      --muted:#b8b8c0;
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.02);
+      --card: rgba(255,255,255,0.03);
+      --glass-border: rgba(255,255,255,0.06);
+
+      --logo-space: 360px;
+      --header-space: 72px;
+    }
+
+    *{box-sizing:border-box}
+html, body {
+  height: 100vh;
+  margin: 0;
+  overflow: hidden; /* blokuje scroll */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: radial-gradient(1200px 600px at 10% 10%, #0b0b10, transparent),
+              linear-gradient(135deg, var(--bg2) 0%, var(--bg1) 65%);
+  background-repeat: no-repeat;
+  background-size: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+    body{
+      font-family:Inter, system-ui, sans-serif;
+      color:#e6e6ea;
+      background: radial-gradient(1200px 600px at 10% 10%, #0b0b10, transparent),
+                  linear-gradient(135deg, var(--bg2) 0%, var(--bg1) 65%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .logo-wrap {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%,-50%);
+      z-index:1100;
+      width:200px;
+      height:200px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:50%;
+      background: radial-gradient(circle at 25% 20%, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      box-shadow: 0 20px 60px rgba(7,6,15,0.7);
+      cursor:pointer;
+      transition: top 0.8s cubic-bezier(.2,.9,.3,1), transform 0.8s cubic-bezier(.2,.9,.3,1), width 0.5s, height 0.5s, opacity 0.5s;
+    }
+
+ .logo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* wypełnia całe kółko, przycinając nadmiar */
+  border-radius: 50%; /* okrągłe logo */
+  display: block;
+}
+
+    body.activated .logo-wrap{
+      top: 140px; 
+      transform: translate(-50%, 0) scale(0.9);
+      width:160px;
+      height:160px;
+      box-shadow: 0 18px 48px rgba(7,6,15,0.6);
+    }    
+
+    .logo-wrap.offscreen{
+      top: -260px; 
+      transform: translate(-50%, 0) scale(0.6); 
+      width:120px;
+      height:120px; 
+      opacity: 0; 
+      pointer-events: none;
+    }
+
+    .floating-header{
+      position: fixed;
+      left: 50%;
+      top: 20px;
+      transform: translate(-50%, -20px);
+      opacity: 0;
+      z-index: 1200;
+      width: calc(100% - 40px);
+      max-width: 1200px;
+      padding: 12px 24px;
+      border-radius: 20px;
+      backdrop-filter: blur(8px) saturate(1.05);
+      -webkit-backdrop-filter: blur(8px) saturate(1.05);
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      box-shadow: 0 20px 50px rgba(3,6,18,0.6), 0 6px 18px rgba(139,92,246,0.06);
+      color: #f2f2f7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.6s cubic-bezier(.2,.9,.3,1), opacity 0.6s ease;
+      height: var(--header-space);
+    }
+
+    .floating-header .left img {height: 36px;width: auto}
+    .floating-header .center {display:flex;gap:28px;font-weight:600;font-size:15px}
+    .floating-header a{color:#e6e6ea;text-decoration:none}
+    .floating-header .right button {
+      background: linear-gradient(90deg,var(--accent-a),var(--accent-b));
+      border:none;
+      border-radius:20px;
+      padding:8px 16px;
+      font-weight:600;
+      cursor:pointer;
+      color:white;
+      box-shadow: 0 6px 20px rgba(124,58,237,0.18);
+      transition: transform .18s
+    }
+
+    .floating-header .right button:hover{transform:scale(1.03)}
+    body.show-app .floating-header{opacity:1;transform:translate(-50%,0)}
+
+    /* Typing effect styles */
+    .typewriter{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      color:var(--muted);
+      font-weight:700;
+      font-size:15px;
+      line-height:1;
+    }
+    .typewriter .txt{color: #e6e6ea;}
+    .typewriter .cursor{
+      display:inline-block;
+      width:1px;
+      height:1.2em;
+      background: #e6e6ea;
+      border-radius:1px;
+      animation: blink 1s steps(2,end) infinite;
+      vertical-align:middle;
+      opacity:0.95;
+    }
+    @keyframes blink{50%{opacity:0}}
+
+    .app {
+      opacity:0;
+      transform:scale(0.98) translateY(10px);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(.2,.9,.3,1);
+      z-index:100;text-align:center;width:100%;max-width:1200px;
+      padding: calc(var(--logo-space) + 20px) 20px 0 20px; /* usunięty padding-bottom */
+      box-sizing:border-box;
+    }
+    body.show-app .app{
+      opacity:1;
+      transform:scale(1) translateY(0);
+      padding-top: calc(140px + var(--header-space));
+      transition: padding-top .35s cubic-bezier(.2,.9,.3,1), opacity .45s;
+    }
+
+    .container{max-width:1200px;margin:0 auto;padding:0 24px}
+    h1,h2{margin:0}
+    p{color:var(--muted)}
+    section {margin-top:56px; scroll-margin-top: calc(var(--header-space) + 18px);} 
+
+    /* NOWA SEKCJA Z TABLETEM 3D */
+    .hero-section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 80vh;
+      padding: 40px 0;
+      gap: 60px;
+      margin-top: -150px;
+    }
+
+    .hero-content {flex:1; text-align:left; max-width:500px;}
+    .hero-content h1 {
+      font-size: 3rem;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(90deg, var(--accent-a), var(--accent-b));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-content p {font-size: 1.2rem; line-height:1.6; margin-bottom:2rem;}
+    .hero-device {flex:1; display:flex; justify-content:center; align-items:center; perspective:1200px; position:relative;}
+    .tablet-3d {position:relative; width:500px; height:320px; transform-style:preserve-3d; transform: rotateY(-20deg) rotateX(10deg); animation: float-tablet 8s ease-in-out infinite;}
+    .tablet-front {position:absolute; width:100%; height:100%; background:#1a1a2e; border-radius:24px; box-shadow:0 0 0 2px rgba(255,255,255,0.05); overflow:hidden; backface-visibility:hidden; transform: translateZ(15px);}    
+    .tablet-screen {position:absolute; top:12px; left:12px; right:12px; bottom:12px; background: linear-gradient(135deg, #0b0b10 0%, #1a1a2e 100%); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px;}
+    .app-preview {width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+    .app-preview h3 {margin:0 0 15px 0; color:white; font-size:20px; text-shadow:0 2px 4px rgba(0,0,0,0.3);}
+    .crypto-list {width:100%; display:flex; flex-direction:column; gap:10px;}
+    .crypto-item {display:flex; justify-content:space-between; padding:8px 12px; background: rgba(255,255,255,0.05); border-radius:8px; font-size:14px; animation:item-appear 0.5s ease-out forwards; opacity:0; transform:translateY(10px);}
+    .crypto-item:nth-child(1) {animation-delay:0.5s;}
+    .crypto-item:nth-child(2) {animation-delay:0.7s;}
+    .crypto-item:nth-child(3) {animation-delay:0.9s;}
+    .crypto-name {color:white;}
+    .crypto-value {color:#08e451; font-weight:600;}
+    .tablet-glow {position:absolute; width:600px; height:450px; background:radial-gradient(ellipse, rgba(7, 57, 221, 0.801) 0%, transparent 70%); border-radius:20%; filter:blur(30px); top:50%; left:50%; transform:translate(-50%,-50%); z-index:-1; animation:glow-pulse 4s ease-in-out infinite alternate;}
+    @keyframes float-tablet {0%,100% {transform:rotateY(-20deg) rotateX(10deg) translateY(0);} 50% {transform:rotateY(-20deg) rotateX(10deg) translateY(-40px);}}
+    @keyframes glow-pulse {from{opacity:0.4; transform:translate(-50%,-50%) scale(1);} to{opacity:0.7; transform:translate(-50%,-50%) scale(1.2);}}
+    @keyframes item-appear {to{opacity:1; transform:translateY(0);}}
+
+    .btn-primary{background:linear-gradient(90deg,var(--accent-a),var(--accent-b));padding:14px 20px;border-radius:14px;border:none;color:white;font-weight:700;cursor:pointer;box-shadow:0 10px 30px rgba(124,58,237,0.18);}
+    .btn-primary:hover{transform:scale(1.05)}
+
+    /* RESPONSYWNOŚĆ */
+    @media(max-width:980px){
+      :root{ --logo-space: 220px; --header-space: 64px; }
+      .logo-wrap{width:140px;height:140px}.logo-wrap img{width:96px;height:96px}
+      body.show-app .app { padding-top: calc(110px + var(--header-space)); }
+      .hero-section {flex-direction:column;text-align:center; gap:40px;}
+      .hero-content {text-align:center; max-width:100%;}
+      .hero-content h1 {font-size:2.5rem;}
+      .tablet-3d {width:400px; height:260px;}
+    }
+    @media(max-width:520px){
+      :root{ --logo-space: 160px; --header-space: 56px; }
+      .floating-header .center{display:none}
+      body.show-app .app { padding-top: calc(90px + var(--header-space)); }
+      .hero-content h1 {font-size:2rem;}
+      .hero-content p {font-size:1rem;}
+      .tablet-3d {width:320px; height:200px; transform: scale(0.8) rotateY(-20deg) rotateX(10deg);}
+    }
+
+    .crypto-item {
+  display: flex;
+  align-items: center; /* wyrównuje obrazek i tekst w pionie */
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  font-size: 14px;
+  animation: item-appear 0.5s ease-out forwards;
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.crypto-icon {
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+  border-radius: 50%; /* opcjonalnie zaokrąglenie */
+  object-fit: cover;
+}
+
+  .page-content{
+    position: relative;
+    z-index: 10; /* nad deszczem */
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Warstwa z "deszczem" */
+  .rain-layer{
+    pointer-events: none; /* nie złapie kliknięć */
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .droplet {
+    position: absolute;
+    top: -10vh; /* zaczynają ponad widocznym obszarem */
+    left: 0;
+    transform: translate3d(0,0,0);
+    will-change: transform, opacity;
+    user-select: none;
+    white-space: pre;
+    font-weight: 600;
+    text-shadow: 0 1px 0 rgba(0,0,0,0.35);
+    opacity: 0.95;
+    display: inline-block;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* animacja będzie nadawana inline style (czas, opóźnienie) */
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: 1;
+  }
+
+  @keyframes fall {
+    0% {
+      transform: translate3d(0, -10vh, 0) rotate(0deg);
+      opacity: var(--start-opacity, 0.95);
+    }
+    85% {
+      opacity: var(--mid-opacity, 0.9);
+    }
+    100% {
+      transform: translate3d(var(--x-drift, 30px), 110vh, 0) rotate(var(--end-rot, 360deg));
+      opacity: 0.01;
+    }
+  }
+
+  /* Przy preferencji reduced motion - nie animujemy, tylko subtelny efekt */
+  @media (prefers-reduced-motion: reduce) {
+    .droplet {
+      animation: none !important;
+      position: absolute;
+      opacity: 0.9;
+      transition: none;
+    }
+  }
+
+  /* Przykładowa ramka treści by widać efekt (możesz usunąć) */
+  .card {
+    background: rgba(255,255,255,0.04);
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 6px 30px rgba(2,6,23,0.6);
+    text-align: center;
+    max-width: 900px;
+  }
+
+  h1 { margin: 0 0 0.5rem 0; font-size: clamp(1.4rem, 3vw, 2.4rem); }
+  p { margin: 0; opacity: 0.9; }
+
+  
+  </style>
+</head>
+<body>
+
+  <div class="rain-layer" id="rainLayer" aria-hidden="true"></div>
+  <div class="global-glow" aria-hidden="true"></div>
+
+  <main class="page-content" role="main">
+  </main>
+  
+  <div class="logo-wrap" id="logoWrap" title="Kliknij, aby otworzyć" aria-hidden="false">
+    <img src="logo3.gif" alt="Logo" onerror="this.style.display='block'">
+  </div>
+
+  <div class="floating-header" id="floatingHeader" aria-hidden="true">
+    <div class="left">
+      <img src="logo.png" alt="Logo">
+    </div>
+    <div class="center">
+      <!-- ZAMIENIONO: prosty napis -> animacja pisania -->
+      <div class="typewriter" aria-live="polite" aria-atomic="true">
+        <span id="tw-text" class="txt">Syndicate</span>
+        <span class="cursor" aria-hidden="true"></span>
+      </div>
+
+    </div>
+    <div class="right">
+      <button id="headerLogin">Wyloguj</button>
+    </div>
+  </div>
+
+  <main class="app" id="app" aria-live="polite">
+    <section class="hero-section">
+      <div class="hero-content">
+        <h1>Najszybszy kantor kryptowalut</h1>
+        <p>Handluj kryptowalutami z łatwością i w najlepszych kursach dzięki naszym niskim prowizją. Sprawdź aktualne kursy i wykonuj transakcje w bezpiecznym, symulowanym środowisku.</p>
+        <a href="https://t.me/+cqJEJWXADwI5YzU0" class="btn-primary">Kup/Sprzedaj</a>
+      </div>
+      
+      <div class="hero-device">
+        <div class="tablet-glow"></div>
+        <div class="tablet-3d">
+          <div class="tablet-front">
+            <div class="tablet-screen">
+              <div class="app-preview">
+                <h3>Prowizje Krypto</h3>
+<div class="crypto-list">
+  <div class="crypto-item">
+    <img src="btc.png" alt="Bitcoin" class="crypto-icon">
+    <span class="crypto-name">BITCOIN</span>
+    <span class="crypto-value">$7</span>
+  </div>
+  <div class="crypto-item">
+    <img src="eth.png" alt="Ethereum" class="crypto-icon">
+    <span class="crypto-name">ETHEREUM</span>
+    <span class="crypto-value">$4</span>
+  </div>
+  <div class="crypto-item">
+    <img src="usdt.png" alt="USDT" class="crypto-icon">
+    <span class="crypto-name">USDT (ERC-20)</span>
+    <span class="crypto-value">$0.80</span>
+  </div>
+  <div class="crypto-item">
+    <img src="tron.jpg" alt="TRON" class="crypto-icon">
+    <span class="crypto-name">TRON</span>
+    <span class="crypto-value">$4</span>
+  </div>
+  <div class="crypto-item">
+    <img src="ltc.png" alt="LITECOIN" class="crypto-icon">
+    <span class="crypto-name">LITECOIN</span>
+    <span class="crypto-value">$4</span>
+  </div>
+</div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const logoWrap = document.getElementById('logoWrap');
+    const headerLogin = document.getElementById('headerLogin');
+    const app = document.getElementById('app');
+    let isAnimating = false;
+
+    function openApp() {
+      if (isAnimating) return;
+      isAnimating = true;
+      document.body.classList.add('activated');
+      setTimeout(()=> document.body.classList.add('show-app'), 450);
+      setTimeout(()=> { logoWrap.classList.add('offscreen'); }, 800);
+    }
+
+    logoWrap.addEventListener('click', ()=> openApp());
+    headerLogin.addEventListener('click', ()=> restoreInitialState());
+
+    logoWrap.addEventListener('transitionend', (e)=>{
+      if (logoWrap.classList.contains('offscreen') && (e.propertyName === 'top' || e.propertyName === 'opacity' || e.propertyName === 'transform')) {
+        logoWrap.style.display = 'none';
+        logoWrap.setAttribute('aria-hidden', 'true');
+        isAnimating = false;
+      }
+    });
+
+    function restoreInitialState(){
+      if (isAnimating) return;
+      isAnimating = true;
+      logoWrap.style.display = 'flex';
+      logoWrap.setAttribute('aria-hidden','false');
+      requestAnimationFrame(()=>{
+        logoWrap.classList.remove('offscreen');
+        setTimeout(()=>{
+          document.body.classList.remove('show-app'); 
+          setTimeout(()=>{
+            document.body.classList.remove('activated'); 
+            setTimeout(()=>{ isAnimating=false },600); 
+          },80);
+        },80);
+      });
+    }
+
+/*
+  Rain of symbols
+  - symbols: lista symboli do opadania
+  - density: ile "kropli" na 1,000px szerokości (regulowane)
+  - createDroplet: tworzy pojedynczy element z losowymi parametrami
+  - startRain/stopRain: kontrola
+  - szanuje prefers-reduced-motion
+*/
+
+(function(){
+  const symbols = ['$', '€', '♛', '♦', '♠', '♣', '♥', '₿', '🍮'];
+  const rainLayer = document.getElementById('rainLayer');
+
+  // Gęstość kropli: ile elementów przypada na 1000px szerokości
+  const DENSITY_PER_1000PX = 18; // zwiększ aby bardziej gęsto, zmniejsz dla lżejszego efektu
+  const MIN_SIZE = 10; // px
+  const MAX_SIZE = 24; // px
+  const MIN_DURATION = 3500; // ms (szybsze)
+  const MAX_DURATION = 11000; // ms (wolniejsze)
+
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let running = false;
+  let dropletPool = []; // opcjonalne ponowne użycie (tutaj proste tworzenie/usuwanie)
+
+  function rand(min, max){
+    return Math.random()*(max-min)+min;
+  }
+  function randint(min, max){
+    return Math.floor(rand(min, max+1));
+  }
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  function computeCount(){
+    const w = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+    return Math.round(w/1000 * DENSITY_PER_1000PX);
+  }
+
+  function createDroplet(initializeImmediately=true){
+    const el = document.createElement('span');
+    el.className = 'droplet';
+    el.textContent = pick(symbols);
+    el.style.position = 'absolute';
+    el.style.left = `${rand(0,100)}%`;
+
+    // rozmiar czcionki i lekki shift w poziomie
+    const size = Math.round(rand(MIN_SIZE, MAX_SIZE));
+    el.style.fontSize = size + 'px';
+    el.style.lineHeight = 1;
+
+    // opacity start/mid
+    el.style.setProperty('--start-opacity', (rand(0.6, 1)).toFixed(2));
+    el.style.setProperty('--mid-opacity', (rand(0.4, 0.95)).toFixed(2));
+
+    // drift - ile przesunie się w osi X podczas opadania (może być ujemne)
+    const drift = Math.round(rand(-80, 120));
+    el.style.setProperty('--x-drift', drift + 'px');
+
+    // rotacja końcowa
+    const endRot = randint(180, 1080);
+    // los +/- dla rotacji
+    el.style.setProperty('--end-rot', (Math.random()<0.5?'-':'') + endRot + 'deg');
+
+    // duration
+    const duration = Math.round(rand(MIN_DURATION, MAX_DURATION));
+    el.style.animationDuration = duration + 'ms';
+
+    // negative delay to scatter start times (gdy tworzymy wiele na początku)
+    const delay = Math.round(rand(-duration, 2000));
+    el.style.animationDelay = delay + 'ms';
+
+    // różne lekkie przesunięcia poziome (aby nie idealnie krawędzie)
+    const leftPx = rand(-10,10);
+    el.style.transform = `translate3d(${leftPx}px,0,0)`; // drobny offset początkowy
+
+    // drobna losowa zmiana symbolu (można dodać klasy kolorów)
+    if(Math.random() < 0.12){
+      // delikatny kolor
+      el.style.color = 'rgba(255,255,255,0.9)';
+      el.style.textShadow = '0 2px 8px rgba(0,0,0,0.35)';
+    } else {
+      el.style.color = 'rgba(255,255,255,0.85)';
+    }
+
+    // Kiedy animacja się kończy - usuń element
+    const onAnimationEnd = (ev) => {
+      el.removeEventListener('animationend', onAnimationEnd);
+      if (el.parentElement) el.parentElement.removeChild(el);
+    };
+    el.addEventListener('animationend', onAnimationEnd, {passive:true});
+
+    if (initializeImmediately) rainLayer.appendChild(el);
+    return el;
+  }
+
+  // Dodaj partię kropli (np. na start lub przy resize)
+  function spawnBatch(count){
+    for(let i=0;i<count;i++){
+      createDroplet(true);
+    }
+  }
+
+  function startRain(){
+    if (running) return;
+    running = true;
+    if (prefersReduced) {
+      // dla preferencji reduced-motion: stwórz kilka statycznych symboli rozmieszczonych
+      spawnBatch(Math.max(4, computeCount()));
+      return;
+    }
+    // Pierwotna partia
+    spawnBatch(computeCount()*2);
+
+    // Następnie co pewien czas dodawaj nowe krople
+    window._rainInterval = setInterval(()=>{
+      spawnBatch(Math.max(1, computeCount()));
+    }, 900); // co ~900ms dodajemy kolejne
+  }
+
+  function stopRain(){
+    running = false;
+    if (window._rainInterval) {
+      clearInterval(window._rainInterval);
+      window._rainInterval = null;
+    }
+    // usuń pozostałe
+    Array.from(rainLayer.children).forEach(ch => ch.remove());
+  }
+
+  // Zrestartuj przy resize aby dopasować gęstość
+  let resizeTimer = null;
+  function onResize(){
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(()=>{
+      // przy resize zwiększamy/zmniejszamy ilość tymczasowo
+      if (!prefersReduced) {
+        spawnBatch(computeCount());
+      }
+    }, 220);
+  }
+
+  // start automatycznie
+  startRain();
+  window.addEventListener('resize', onResize, {passive:true});
+
+  // expose control na window (opcjonalne) - możesz użyć w konsoli: rain.pause(), rain.start()
+  window.rain = {
+    start: startRain,
+    stop: stopRain,
+    createOne: () => createDroplet(true),
+    isRunning: () => running
+  };
+
+})();
+
+    logoWrap.setAttribute('tabindex','0');
+    logoWrap.addEventListener('keydown', (e)=>{ if(e.key==='Enter') openApp(); });
+    logoWrap.animate([{transform:'translate(-50%,-50%) scale(0.98)'},{transform:'translate(-50%,-50%) scale(1)'}], {duration:1400,iterations:Infinity,direction:'alternate',easing:'ease-in-out'});
+
+    // ------------------ TYPER: prosty pętlowy efekt pisania i kasowania ------------------
+    (function(){
+      const el = document.getElementById('tw-text');
+      if(!el) return; // bezpieczny fallback
+      // Dodaj tutaj więcej wariantów jeśli chcesz
+      const words = ['Syndicate'];
+      const TYPING_SPEED = 120; // ms per znak
+      const DELETING_SPEED = 60; // ms per znak
+      const PAUSE_AFTER_TYPE = 900; // ms
+      const PAUSE_AFTER_DELETE = 300; // ms
+
+      let wordIndex = 0;
+      let charIndex = 0;
+      let isDeleting = false;
+
+      function tick(){
+        const word = words[wordIndex];
+        if(!isDeleting){
+          // pisz
+          charIndex = Math.min(charIndex + 1, word.length);
+          el.textContent = word.slice(0, charIndex);
+          if(charIndex === word.length){
+            // skończono pisać -> pauza, potem kasowanie
+            setTimeout(()=>{ isDeleting = true; tick(); }, PAUSE_AFTER_TYPE);
+            return;
+          }
+          setTimeout(tick, TYPING_SPEED + (Math.random()*80 - 40)); // lekka wariancja
+        } else {
+          // kasuj
+          charIndex = Math.max(charIndex - 1, 0);
+          el.textContent = word.slice(0, charIndex);
+          if(charIndex === 0){
+            // skończono kasować -> idź do następnego słowa
+            isDeleting = false;
+            wordIndex = (wordIndex + 1) % words.length;
+            setTimeout(tick, PAUSE_AFTER_DELETE);
+            return;
+          }
+          setTimeout(tick, DELETING_SPEED + (Math.random()*40 - 20));
+        }
+      }
+
+      // start z niewielkim opóźnieniem
+      setTimeout(tick, 500);
+
+    })();
+
+  </script>
+</body>
+</html>
